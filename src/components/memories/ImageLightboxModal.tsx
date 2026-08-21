@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect } from "react";
+import { useEffect, useCallback } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 
 interface ImageLightboxModalProps {
@@ -23,13 +23,13 @@ export function ImageLightboxModal({
 }: ImageLightboxModalProps) {
   const currentPhoto = images[activeIndex] || images[0];
 
-  const handlePrev = () => {
+  const handlePrev = useCallback(() => {
     onIndexChange(activeIndex === 0 ? images.length - 1 : activeIndex - 1);
-  };
+  }, [activeIndex, images.length, onIndexChange]);
 
-  const handleNext = () => {
+  const handleNext = useCallback(() => {
     onIndexChange(activeIndex === images.length - 1 ? 0 : activeIndex + 1);
-  };
+  }, [activeIndex, images.length, onIndexChange]);
 
   useEffect(() => {
     if (!open) return;
@@ -42,7 +42,7 @@ export function ImageLightboxModal({
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [open, activeIndex, images.length]);
+  }, [open, onClose, handlePrev, handleNext]);
 
   useEffect(() => {
     if (open) {
